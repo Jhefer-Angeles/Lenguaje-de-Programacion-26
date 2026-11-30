@@ -10,6 +10,8 @@ from collections import deque
 from functools import reduce
 from typing import NamedTuple
 
+from .formato import hora_12
+
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
@@ -28,9 +30,9 @@ class ResumenAtencion(NamedTuple):
 
 
 def formatear_fecha(fecha_hora):
-    """Fecha en español: 'lunes 07 de diciembre de 2026, 09:30'."""
+    """Fecha en español y 12 horas: 'lunes 07 de diciembre de 2026, 09:30 a. m.'."""
     return (f"{DIAS[fecha_hora.weekday()]} {fecha_hora:%d} de "
-            f"{MESES[fecha_hora.month - 1]} de {fecha_hora:%Y}, {fecha_hora:%H:%M}")
+            f"{MESES[fecha_hora.month - 1]} de {fecha_hora:%Y}, {hora_12(fecha_hora)}")
 
 
 # ----- filter + lambda -----

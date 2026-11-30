@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from .excepciones import ErrorValidacion
+from .formato import normalizar_hora_12
 from .paciente import Paciente
 from .personal import PersonalSalud
 
@@ -13,16 +14,21 @@ class Cita:
     CANCELADA = "Cancelada"
     ESTADOS = (PROGRAMADA, ATENDIDA, CANCELADA)  # Tupla: no se puede modificar
 
-    def __init__(self, paciente, fecha, hora, especialidad, profesional=None):
+    def __init__(self, paciente, fecha, hora, especialidad, profesional=None,
+                 periodo=None):
         if not isinstance(paciente, Paciente):
             raise ErrorValidacion("Debe indicar un paciente registrado.")
         if profesional is not None and not isinstance(profesional, PersonalSalud):
             raise ErrorValidacion("El profesional no es válido.")
+        # Hora en formato de 12 horas con AM o PM (ej. 09:30 AM)
+        hora_texto = normalizar_hora_12(hora, periodo)
+        if hora_texto is None:
+            raise ErrorValidacion("Use la hora HH:MM y elija AM o PM.")
         try:
             fecha_hora = datetime.strptime(
-                f"{str(fecha).strip()} {str(hora).strip()}", "%d/%m/%Y %H:%M")
+                f"{str(fecha).strip()} {hora_texto}", "%d/%m/%Y %I:%M %p")
         except ValueError:
-            raise ErrorValidacion("Use fecha DD/MM/AAAA y hora HH:MM (24 horas).")
+            raise ErrorValidacion("Use fecha DD/MM/AAAA y una hora válida (01:00 a 12:59).")
         if fecha_hora < datetime.now():
             raise ErrorValidacion("La cita no puede programarse en el pasado.")
         if not str(especialidad).strip():

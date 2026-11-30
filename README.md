@@ -16,6 +16,12 @@ Curso: Lenguajes de Programación (UAIN1288P) – Grupo 2.
 
 Patrones de diseño: **Singleton** (`repositorio.py`) y **Factory** (`fabrica.py`).
 
+## Funciones destacadas
+
+- La fecha se escribe solo con números: las barras se colocan solas (`15122026` → `15/12/2026`).
+- La hora de las citas es de 12 horas: se escribe `0930` (→ `09:30`) y se elige **AM** o **PM**.
+- La primera vez se carga un catálogo de **15 medicamentos básicos** (`catalogo.py`).
+
 ## Estructura
 
 ```
@@ -26,9 +32,14 @@ SistemaRural-PE/
 │   ├── excepciones.py
 │   ├── persona.py  paciente.py  personal.py  cita.py  inventario.py
 │   ├── fabrica.py  repositorio.py
-│   ├── servicio.py  reportes.py
+│   ├── servicio.py  reportes.py  formato.py  catalogo.py
 │   └── gui.py
-└── tests/                  # Pruebas automatizadas con pytest
+└── tests/                  # 95 pruebas con pytest
+    ├── test_personal.py           (15)
+    ├── test_pacientes.py          (20)
+    ├── test_citas.py              (20)
+    ├── test_medicamentos.py       (20)
+    └── test_patrones_reportes.py  (20)
 ```
 
 ## Cómo ejecutar

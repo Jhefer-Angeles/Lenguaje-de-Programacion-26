@@ -5,6 +5,7 @@ from datetime import datetime
 import pytest
 
 from conftest import FECHA_FUTURA
+from sistemarural import reportes
 from sistemarural.excepciones import ErrorValidacion
 from sistemarural.paciente import Paciente
 
@@ -69,8 +70,10 @@ def test_apellidos_con_numeros_se_rechazan():
         nuevo(apellidos="Rojas 2")
 
 
-def test_telefono_es_opcional():
-    assert nuevo(telefono="").telefono == ""
+def test_buscar_por_nombre_con_filter(servicio, paciente):
+    servicio.registrar_paciente("María", "Quispe", "87654321", "15/06/2000", "", True)
+    encontrados = reportes.buscar_pacientes(servicio.repositorio.pacientes, "maría")
+    assert [p.nombres for p in encontrados] == ["María"]
 
 
 def test_setter_no_cambia_telefono_invalido(paciente):

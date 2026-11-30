@@ -64,9 +64,9 @@ class Aplicacion:
     def _tabla(padre, columnas, alto=8):
         tabla = ttk.Treeview(padre, columns=[c for c, _ in columnas],
                              show="headings", height=alto)
-        for clave, titulo in columnas:
+        for posicion, (clave, titulo) in enumerate(columnas):
             tabla.heading(clave, text=titulo)
-            tabla.column(clave, width=120)
+            tabla.column(clave, width=230 if posicion < 2 else 110)  # 2 primeras anchas
         tabla.pack(fill="both", expand=True, pady=6)
         return tabla
 
@@ -173,7 +173,7 @@ class Aplicacion:
         self.tabla_citas = self._tabla(padre, [
             ("fecha", "Fecha y hora"), ("paciente", "Paciente"), ("prof", "Profesional"),
             ("esp", "Especialidad"), ("estado", "Estado")])
-        self.tabla_citas.column("fecha", width=230)
+        self.tabla_citas.column("fecha", width=290)
         botones = ttk.Frame(padre)
         botones.pack()
         ttk.Button(botones, text="Marcar como atendida",

@@ -5,6 +5,7 @@ repositorio desde fuera (no lo crea). Así se puede probar con otro
 repositorio y la interfaz no toca los datos directamente (principio D).
 """
 
+from .catalogo import MEDICAMENTOS_INICIALES
 from .cita import Cita
 from .excepciones import ErrorValidacion
 from .fabrica import FabricaPersonal
@@ -69,10 +70,11 @@ class ServicioSalud:
         return profesional
 
     # ------------------------------- Citas -------------------------------
-    def registrar_cita(self, dni, fecha, hora, especialidad, colegiatura=None):
+    def registrar_cita(self, dni, fecha, hora, especialidad, colegiatura=None,
+                       periodo=None):
         paciente = self.obtener_paciente(dni)
         profesional = self.obtener_profesional(colegiatura) if colegiatura else None
-        cita = Cita(paciente, fecha, hora, especialidad, profesional)
+        cita = Cita(paciente, fecha, hora, especialidad, profesional, periodo)
         self._verificar_choque(cita)
         self.__repositorio.citas.append(cita)
         return cita
@@ -96,6 +98,15 @@ class ServicioSalud:
     def registrar_medicamento(self, codigo, nombre, stock, stock_minimo):
         return self.__repositorio.inventario.agregar_medicamento(
             codigo, nombre, stock, stock_minimo)
+
+    def cargar_catalogo_inicial(self):
+        """Carga los 15 medicamentos básicos si el inventario está vacío."""
+        inventario = self.__repositorio.inventario
+        if inventario.medicamentos:
+            return 0
+        for codigo, nombre, stock, minimo in MEDICAMENTOS_INICIALES:
+            inventario.agregar_medicamento(codigo, nombre, stock, minimo)
+        return len(MEDICAMENTOS_INICIALES)
 
     def dispensar(self, codigo, cantidad, colegiatura):
         profesional = self.obtener_profesional(colegiatura)

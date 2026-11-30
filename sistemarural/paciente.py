@@ -8,8 +8,11 @@ from .excepciones import ErrorValidacion
 from .persona import Persona
 
 
-def cifrar_dni(dni):
-    """Devuelve el hash SHA-256 del DNI. El DNI nunca se guarda en texto plano."""
+def proteger_dni(dni):
+    """Devuelve el hash SHA-256 del DNI (no es reversible).
+
+    El DNI real nunca se guarda en texto plano: solo este resumen.
+    """
     return hashlib.sha256(dni.strip().encode("utf-8")).hexdigest()
 
 
@@ -32,7 +35,7 @@ class Paciente(Persona):
         if not re.fullmatch(r"\d{8}", dni):
             raise ErrorValidacion("El DNI debe tener 8 dígitos.")
 
-        self.__dni_hash = cifrar_dni(dni)
+        self.__dni_hash = proteger_dni(dni)
         self.__dni_visible = enmascarar_dni(dni)
         self.__fecha_nacimiento = self._validar_fecha(fecha_nacimiento)
         self.telefono = telefono
@@ -85,7 +88,7 @@ class Paciente(Persona):
 
     def coincide_dni(self, dni):
         """Compara el hash del DNI ingresado con el guardado."""
-        return self.__dni_hash == cifrar_dni(str(dni))
+        return self.__dni_hash == proteger_dni(str(dni))
 
     def descripcion(self):  # Sobreescritura del método abstracto
         return f"Paciente {self.nombre_completo()}, {self.edad} años"

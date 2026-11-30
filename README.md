@@ -21,6 +21,7 @@ Patrones de diseño: **Singleton** (`repositorio.py`) y **Factory** (`fabrica.py
 - La fecha se escribe solo con números: las barras se colocan solas (`15122026` → `15/12/2026`).
 - La hora de las citas es de 12 horas: se escribe `0930` (→ `09:30`) y se elige **AM** o **PM**.
 - La primera vez se carga un catálogo de **15 medicamentos básicos** (`catalogo.py`).
+- También se cargan datos de ejemplo ficticios (`datos_ejemplo.py`): **20 pacientes**, **15 profesionales** (6 médicos, 5 enfermeros, 4 obstetras) y **20 citas** desde mañana.
 
 ## Estructura
 

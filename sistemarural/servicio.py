@@ -5,6 +5,9 @@ repositorio desde fuera (no lo crea). Así se puede probar con otro
 repositorio y la interfaz no toca los datos directamente (principio D).
 """
 
+from datetime import date, timedelta
+
+from . import datos_ejemplo
 from .catalogo import MEDICAMENTOS_INICIALES
 from .cita import Cita
 from .excepciones import ErrorValidacion
@@ -111,6 +114,21 @@ class ServicioSalud:
     def dispensar(self, codigo, cantidad, colegiatura):
         profesional = self.obtener_profesional(colegiatura)
         self.__repositorio.inventario.dispensar(codigo, cantidad, profesional)
+
+    # --------------------------- Datos de ejemplo --------------------------
+    def cargar_datos_de_ejemplo(self):
+        """Carga 20 pacientes, 15 profesionales y 20 citas si el sistema está vacío."""
+        repo = self.__repositorio
+        if repo.pacientes or repo.personal:
+            return False
+        for nombres, apellidos, dni, nacimiento, celular in datos_ejemplo.PACIENTES:
+            self.registrar_paciente(nombres, apellidos, dni, nacimiento, celular, True)
+        for cargo, nombres, apellidos, colegiatura in datos_ejemplo.PERSONAL:
+            self.registrar_personal(cargo, nombres, apellidos, colegiatura)
+        for dias, hora, periodo, dni, especialidad, coleg in datos_ejemplo.CITAS:
+            fecha = (date.today() + timedelta(days=dias)).strftime("%d/%m/%Y")
+            self.registrar_cita(dni, fecha, hora, especialidad, coleg, periodo)
+        return True
 
     # ---------------------------- Persistencia ---------------------------
     def guardar(self):

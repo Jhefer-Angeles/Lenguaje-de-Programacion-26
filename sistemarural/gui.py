@@ -29,8 +29,10 @@ class Aplicacion:
         self.ventana.protocol("WM_DELETE_WINDOW", self.evento_cerrar)
         self._construir_interfaz()
         self._ejecutar(self.servicio.repositorio.cargar, guardar=False)
-        # Primera vez: se cargan los 15 medicamentos básicos del catálogo
-        if self.servicio.cargar_catalogo_inicial():
+        # Primera vez: catálogo de 15 medicamentos y datos de ejemplo
+        nuevo_catalogo = self.servicio.cargar_catalogo_inicial()
+        nuevos_datos = self._ejecutar(self.servicio.cargar_datos_de_ejemplo, guardar=False)
+        if nuevo_catalogo or nuevos_datos:
             self.servicio.guardar()
         self._refrescar()
 

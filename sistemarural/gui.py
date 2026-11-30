@@ -12,6 +12,7 @@ from tkinter import messagebox, ttk
 from . import reportes
 from .excepciones import ErrorSistemaRural
 from .fabrica import FabricaPersonal
+from .formato import PERIODOS, autoformato_fecha, autoformato_hora, hora_12
 
 # Especialidad sugerida según el cargo elegido (evento de selección)
 ESPECIALIDAD_POR_CARGO = {"Médico": "Medicina general", "Obstetra": "Obstetricia",
@@ -28,6 +29,9 @@ class Aplicacion:
         self.ventana.protocol("WM_DELETE_WINDOW", self.evento_cerrar)
         self._construir_interfaz()
         self._ejecutar(self.servicio.repositorio.cargar, guardar=False)
+        # Primera vez: se cargan los 15 medicamentos básicos del catálogo
+        if self.servicio.cargar_catalogo_inicial():
+            self.servicio.guardar()
         self._refrescar()
 
     # ======================== Utilidades comunes =========================
@@ -75,6 +79,16 @@ class Aplicacion:
         for variable in variables.values():
             variable.set("")
 
+    @staticmethod
+    def _autoformato(variable, entrada, funcion):
+        """Listener de teclado: coloca el separador mientras se escribe."""
+        def handler(evento):
+            if evento.keysym in ("BackSpace", "Delete", "Left", "Right", "Tab"):
+                return
+            variable.set(funcion(variable.get()))
+            entrada.icursor("end")
+        entrada.bind("<KeyRelease>", handler)
+
     def _colegiatura_elegida(self, combo):
         texto = combo.get().strip()
         return texto.split(" - ")[0] if texto else None
@@ -110,6 +124,9 @@ class Aplicacion:
             ("nombres", "Nombres"), ("apellidos", "Apellidos"), ("dni", "DNI"),
             ("nacimiento", "Fecha de nacimiento (DD/MM/AAAA)"),
             ("telefono", "Celular (opcional)")])
+        # Evento de teclado: las barras de la fecha se colocan solas
+        self._autoformato(self.v_paciente["nacimiento"], entradas["nacimiento"],
+                          autoformato_fecha)
         # Evento FocusOut: valida el DNI al salir de la caja de texto
         entradas["dni"].bind("<FocusOut>", self.evento_validar_dni)
         self.aviso_dni = ttk.Label(marco, text="", foreground="#b00020")
@@ -158,9 +175,15 @@ class Aplicacion:
     def _crear_citas(self, padre):
         marco = ttk.LabelFrame(padre, text="Programar cita médica", padding=8)
         marco.pack(fill="x")
-        self.v_cita, _ = self._formulario(marco, [
+        self.v_cita, entradas = self._formulario(marco, [
             ("dni", "DNI del paciente"), ("fecha", "Fecha (DD/MM/AAAA)"),
-            ("hora", "Hora (HH:MM, 24 h)"), ("especialidad", "Especialidad")])
+            ("hora", "Hora (HH:MM)"), ("especialidad", "Especialidad")])
+        self._autoformato(self.v_cita["fecha"], entradas["fecha"], autoformato_fecha)
+        self._autoformato(self.v_cita["hora"], entradas["hora"], autoformato_hora)
+        # Hora de 12 horas: se elige AM o PM
+        self.periodo = ttk.Combobox(marco, values=PERIODOS, state="readonly", width=5)
+        self.periodo.set("AM")
+        self.periodo.grid(row=2, column=2, padx=5)
         ttk.Label(marco, text="Profesional (opcional)").grid(row=4, column=0, sticky="w",
                                                               padx=5)
         self.profesional_cita = ttk.Combobox(marco, state="readonly")
@@ -173,7 +196,8 @@ class Aplicacion:
         self.tabla_citas = self._tabla(padre, [
             ("fecha", "Fecha y hora"), ("paciente", "Paciente"), ("prof", "Profesional"),
             ("esp", "Especialidad"), ("estado", "Estado")])
-        self.tabla_citas.column("fecha", width=290)
+        self.tabla_citas.column("fecha", width=300)
+        self.tabla_citas.column("paciente", width=190)
         botones = ttk.Frame(padre)
         botones.pack()
         ttk.Button(botones, text="Marcar como atendida",
@@ -262,7 +286,7 @@ class Aplicacion:
         v = self.v_cita
         ok = self._ejecutar(lambda: self.servicio.registrar_cita(
             v["dni"].get(), v["fecha"].get(), v["hora"].get(), v["especialidad"].get(),
-            self._colegiatura_elegida(self.profesional_cita)),
+            self._colegiatura_elegida(self.profesional_cita), self.periodo.get()),
             "Se registró correctamente la cita.")
         if ok:
             self._limpiar(v)
@@ -350,7 +374,7 @@ class Aplicacion:
         r = reportes.generar_resumen(repo.pacientes, repo.citas,
                                      repo.inventario.medicamentos)
         cola = reportes.cola_de_atencion(repo.citas, date.today())
-        turnos = "\n".join(f"   {i}. {c.fecha_hora:%H:%M}  {c.paciente.nombres}"
+        turnos = "\n".join(f"   {i}. {hora_12(c.fecha_hora)}  {c.paciente.nombres}"
                            for i, c in enumerate(cola, start=1)) or "   (sin citas hoy)"
         self.texto_reporte.config(text=(
             f"Pacientes registrados : {r.pacientes}\n"

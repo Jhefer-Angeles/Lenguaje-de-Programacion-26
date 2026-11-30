@@ -1,0 +1,115 @@
+"""20 pruebas de citas: hora de 12 horas (AM/PM), estados y choques de horario."""
+
+import pytest
+
+from conftest import FECHA_FUTURA
+from sistemarural.excepciones import ErrorValidacion
+
+
+def cita(servicio, hora="09:30", periodo="AM", dni="12345678", coleg=None,
+         fecha=FECHA_FUTURA, especialidad="Medicina general"):
+    return servicio.registrar_cita(dni, fecha, hora, especialidad, coleg, periodo)
+
+
+def test_cita_valida_queda_programada(servicio, paciente):
+    assert cita(servicio).estado == "Programada"
+
+
+def test_hora_am(servicio, paciente):
+    assert cita(servicio, "09:30", "AM").fecha_hora.hour == 9
+
+
+def test_hora_pm(servicio, paciente):
+    assert cita(servicio, "09:30", "PM").fecha_hora.hour == 21
+
+
+def test_doce_del_mediodia(servicio, paciente):
+    assert cita(servicio, "12:00", "PM").fecha_hora.hour == 12
+
+
+def test_doce_y_media_de_la_noche(servicio, paciente):
+    assert cita(servicio, "12:30", "AM").fecha_hora.hour == 0
+
+
+def test_acepta_periodo_dentro_del_texto(servicio, paciente):
+    assert cita(servicio, "03:15-pm", None).fecha_hora.hour == 15
+
+
+def test_hora_sin_am_ni_pm_se_rechaza(servicio, paciente):
+    with pytest.raises(ErrorValidacion, match="AM o PM"):
+        cita(servicio, "09:30", None)
+
+
+def test_hora_13_no_existe_en_12_horas(servicio, paciente):
+    with pytest.raises(ErrorValidacion):
+        cita(servicio, "13:00", "PM")
+
+
+def test_fecha_invalida(servicio, paciente):
+    with pytest.raises(ErrorValidacion):
+        cita(servicio, fecha="31/02/2099")
+
+
+def test_cita_en_el_pasado(servicio, paciente):
+    with pytest.raises(ErrorValidacion, match="pasado"):
+        cita(servicio, fecha="01/01/2000")
+
+
+def test_especialidad_obligatoria(servicio, paciente):
+    with pytest.raises(ErrorValidacion, match="especialidad"):
+        cita(servicio, especialidad="  ")
+
+
+def test_paciente_no_registrado(servicio):
+    with pytest.raises(ErrorValidacion, match="No se encontró"):
+        cita(servicio, dni="99999999")
+
+
+def test_choque_del_mismo_paciente(servicio, paciente):
+    cita(servicio)
+    with pytest.raises(ErrorValidacion, match="paciente ya tiene"):
+        cita(servicio, especialidad="Obstetricia")
+
+
+def test_choque_del_mismo_profesional(servicio, paciente, medico):
+    servicio.registrar_paciente("María", "Quispe", "87654321", "15/06/2000", "", True)
+    cita(servicio, coleg="12345")
+    with pytest.raises(ErrorValidacion, match="profesional ya tiene"):
+        cita(servicio, dni="87654321", coleg="12345")
+
+
+def test_distintos_pacientes_a_la_misma_hora_sin_profesional(servicio, paciente):
+    servicio.registrar_paciente("María", "Quispe", "87654321", "15/06/2000", "", True)
+    cita(servicio)
+    assert cita(servicio, dni="87654321").estado == "Programada"
+
+
+def test_cancelar_libera_el_horario(servicio, paciente):
+    servicio.cancelar_cita(cita(servicio))
+    assert cita(servicio).estado == "Programada"
+
+
+def test_atender_cambia_el_estado(servicio, paciente):
+    c = cita(servicio)
+    servicio.atender_cita(c)
+    assert c.estado == "Atendida"
+
+
+def test_no_se_cancela_una_cita_atendida(servicio, paciente):
+    c = cita(servicio)
+    servicio.atender_cita(c)
+    with pytest.raises(ErrorValidacion):
+        servicio.cancelar_cita(c)
+
+
+def test_no_se_atiende_una_cita_cancelada(servicio, paciente):
+    c = cita(servicio)
+    servicio.cancelar_cita(c)
+    with pytest.raises(ErrorValidacion):
+        servicio.atender_cita(c)
+
+
+def test_no_se_elimina_paciente_con_cita_programada(servicio, paciente):
+    cita(servicio)
+    with pytest.raises(ErrorValidacion, match="citas programadas"):
+        servicio.eliminar_paciente(paciente)

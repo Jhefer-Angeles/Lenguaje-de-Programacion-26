@@ -1,4 +1,4 @@
-"""20 pruebas de medicamentos: catálogo de 15, composición y control de stock."""
+"""20 pruebas de la pestaña Inventario: catálogo de 15, composición y stock."""
 
 import pytest
 

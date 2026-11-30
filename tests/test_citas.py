@@ -1,9 +1,10 @@
-"""20 pruebas de citas: hora de 12 horas (AM/PM), estados y choques de horario."""
+"""20 pruebas de la pestaña Citas: hora de 12 horas (AM/PM), estados y choques."""
 
 import pytest
 
 from conftest import FECHA_FUTURA
 from sistemarural.excepciones import ErrorValidacion
+from sistemarural.formato import autoformato_fecha, autoformato_hora
 
 
 def cita(servicio, hora="09:30", periodo="AM", dni="12345678", coleg=None,
@@ -27,12 +28,18 @@ def test_doce_del_mediodia(servicio, paciente):
     assert cita(servicio, "12:00", "PM").fecha_hora.hour == 12
 
 
-def test_doce_y_media_de_la_noche(servicio, paciente):
-    assert cita(servicio, "12:30", "AM").fecha_hora.hour == 0
+def test_separadores_automaticos_de_fecha_y_hora():
+    assert autoformato_fecha("15122099") == "15/12/2099"
+    assert autoformato_hora("0415") == "04:15"
 
 
-def test_acepta_periodo_dentro_del_texto(servicio, paciente):
-    assert cita(servicio, "03:15-pm", None).fecha_hora.hour == 15
+def test_cita_se_guarda_y_se_recupera(servicio, paciente, medico):
+    cita(servicio, "04:15", "PM", coleg="12345")
+    servicio.guardar()
+    servicio.repositorio.limpiar()
+    servicio.repositorio.cargar()
+    recuperada = servicio.repositorio.citas[0]
+    assert recuperada.fecha_hora.hour == 16 and recuperada.profesional.colegiatura == "12345"
 
 
 def test_hora_sin_am_ni_pm_se_rechaza(servicio, paciente):

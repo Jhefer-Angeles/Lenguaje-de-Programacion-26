@@ -34,12 +34,12 @@ SistemaRural-PE/
 │   ├── fabrica.py  repositorio.py
 │   ├── servicio.py  reportes.py  formato.py  catalogo.py
 │   └── gui.py
-└── tests/                  # 95 pruebas con pytest
-    ├── test_personal.py           (15)
-    ├── test_pacientes.py          (20)
-    ├── test_citas.py              (20)
-    ├── test_medicamentos.py       (20)
-    └── test_patrones_reportes.py  (20)
+└── tests/                  # 100 pruebas con pytest: 20 por pestaña
+    ├── test_pacientes.py   (20)
+    ├── test_personal.py    (20)
+    ├── test_citas.py       (20)
+    ├── test_inventario.py  (20)
+    └── test_reportes.py    (20)
 ```
 
 ## Cómo ejecutar

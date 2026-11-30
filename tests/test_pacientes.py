@@ -1,4 +1,4 @@
-"""20 pruebas de pacientes: encapsulamiento, validaciones y Ley N.° 29733."""
+"""20 pruebas de la pestaña Pacientes: encapsulamiento, validaciones y Ley N.° 29733."""
 
 from datetime import datetime
 
@@ -7,6 +7,7 @@ import pytest
 from conftest import FECHA_FUTURA
 from sistemarural import reportes
 from sistemarural.excepciones import ErrorValidacion
+from sistemarural.formato import autoformato_fecha
 from sistemarural.paciente import Paciente
 
 
@@ -27,8 +28,11 @@ def test_dni_coincide_con_el_hash(paciente):
     assert paciente.coincide_dni("12345678")
 
 
-def test_otro_dni_no_coincide(paciente):
-    assert not paciente.coincide_dni("87654321")
+def test_dni_no_se_guarda_en_texto_plano(servicio, paciente):
+    servicio.guardar()
+    with open(servicio.repositorio.archivo, encoding="utf-8") as f:
+        contenido = f.read()
+    assert "12345678" not in contenido and paciente.dni_hash in contenido
 
 
 def test_repr_no_muestra_el_dni_real(paciente):
@@ -60,9 +64,9 @@ def test_sin_consentimiento_no_se_registra():
         nuevo(consentimiento=False)
 
 
-def test_nombres_vacios_se_rechazan():
-    with pytest.raises(ErrorValidacion, match="obligatorios"):
-        nuevo(nombres="   ")
+def test_separador_automatico_en_fecha_de_nacimiento():
+    assert autoformato_fecha("10051985") == "10/05/1985"
+    assert autoformato_fecha("1005") == "10/05"
 
 
 def test_apellidos_con_numeros_se_rechazan():

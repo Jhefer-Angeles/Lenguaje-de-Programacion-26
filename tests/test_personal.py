@@ -1,8 +1,9 @@
-"""15 pruebas del personal de salud: herencia, polimorfismo y validaciones."""
+"""20 pruebas de la pestaña Personal: herencia, polimorfismo, Factory y validaciones."""
 
 import pytest
 
 from sistemarural.excepciones import ErrorValidacion
+from sistemarural.fabrica import FabricaPersonal
 from sistemarural.persona import Persona
 from sistemarural.personal import Enfermero, Medico, Obstetra, PersonalSalud
 
@@ -76,3 +77,35 @@ def test_todo_el_personal_hereda_de_persona():
 def test_no_se_repite_la_colegiatura(servicio, medico):
     with pytest.raises(ErrorValidacion, match="colegiatura"):
         servicio.registrar_personal("Obstetra", "Elena", "Cruz", "12345")
+
+
+# ---------------------- Patrón Factory (FabricaPersonal) ----------------------
+def test_factory_crea_medico():
+    assert isinstance(FabricaPersonal.crear("Médico", "Carlos", "Díaz", "12345"), Medico)
+
+
+def test_factory_crea_obstetra():
+    assert isinstance(FabricaPersonal.crear("Obstetra", "Elena", "Cruz", "34567"), Obstetra)
+
+
+def test_factory_rechaza_cargo_desconocido():
+    with pytest.raises(ErrorValidacion, match="Cargo no reconocido"):
+        FabricaPersonal.crear("Astronauta", "Juan", "Soto", "99999")
+
+
+def test_factory_extensible_sin_modificar_codigo():
+    class Tecnico(PersonalSalud):
+        CARGO = "Técnico"
+
+        def descripcion(self):
+            return "Técnico de farmacia"
+
+    FabricaPersonal.registrar_cargo("Técnico", Tecnico)
+    try:
+        assert isinstance(FabricaPersonal.crear("Técnico", "Ana", "Vega", "45678"), Tecnico)
+    finally:
+        FabricaPersonal._cargos.pop("Técnico")
+
+
+def test_cargos_disponibles_en_la_lista():
+    assert FabricaPersonal.cargos_disponibles() == ["Enfermero", "Médico", "Obstetra"]

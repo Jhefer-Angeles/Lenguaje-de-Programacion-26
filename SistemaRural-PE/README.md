@@ -1,6 +1,6 @@
 # SistemaRural-PE
 
-Módulo de gestión para el **Centro de Salud Rural Santa Rosa** (Chugur, Cajamarca):
+Módulo de gestión para el Centro de Salud Rural Santa Rosa (Chugur, Cajamarca):
 registro de pacientes y personal de salud, citas médicas, inventario de
 medicamentos y reportes de atención.
 

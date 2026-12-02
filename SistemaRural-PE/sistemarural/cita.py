@@ -7,7 +7,6 @@ from .formato import normalizar_hora_12
 from .paciente import Paciente
 from .personal import PersonalSalud
 
-
 class Cita:
     PROGRAMADA = "Programada"
     ATENDIDA = "Atendida"

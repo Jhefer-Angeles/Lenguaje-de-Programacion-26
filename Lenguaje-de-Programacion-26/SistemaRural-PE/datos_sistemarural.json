@@ -288,63 +288,63 @@
       "colegiatura": "45123",
       "fecha_hora": "01/12/2026 08:00",
       "especialidad": "Medicina general",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "1b24c08e7d80aa5511d31b4ded159d872d75e1b72854b08b81ca98ade064858f",
       "colegiatura": "32145",
       "fecha_hora": "01/12/2026 08:30",
       "especialidad": "Obstetricia",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "a3dd8b8f3722873ee821535b0d99848513635928c84684d9759f66a95271df47",
       "colegiatura": "45789",
       "fecha_hora": "01/12/2026 09:00",
       "especialidad": "Medicina general",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "fe4e10dc5600a08bdb61a5767b9a585ae2d5767c1e19dea87f6a8e1108f0ca35",
       "colegiatura": "28741",
       "fecha_hora": "01/12/2026 10:00",
       "especialidad": "Enfermería",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "25dbe192639f3ed9e409648a48fa92690227762259fecabe23c0a62001b41809",
       "colegiatura": "45123",
       "fecha_hora": "01/12/2026 15:00",
       "especialidad": "Medicina general",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "132423b3267e2b5fae8f1750efe345798e21e6fd7940d8b706325557ede69499",
       "colegiatura": "32687",
       "fecha_hora": "02/12/2026 08:00",
       "especialidad": "Obstetricia",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "b2437797a745e9c7bbb1ef5ea8dac5a2815ff16e36025badb263e2ae440d7a1c",
       "colegiatura": "46201",
       "fecha_hora": "02/12/2026 08:30",
       "especialidad": "Medicina general",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "127028dc6e45146ae700c50ac47d08144c243e2e5786af79c6f634d8f001da13",
       "colegiatura": "29356",
       "fecha_hora": "02/12/2026 09:30",
       "especialidad": "Enfermería",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "28ddf84ddc3db4d8190d0c79904f040cbd46d65837443a651f1925133930ebe1",
       "colegiatura": "33210",
       "fecha_hora": "02/12/2026 11:00",
       "especialidad": "Obstetricia",
-      "estado": "Programada"
+      "estado": "Atendida"
     },
     {
       "dni_hash": "ba9b121f94013f2948ee38fb136a1294449df524b38619baefe7101f011e3e11",

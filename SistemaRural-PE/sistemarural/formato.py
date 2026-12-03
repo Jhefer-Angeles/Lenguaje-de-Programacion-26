@@ -10,7 +10,6 @@ PERIODOS = ("AM", "PM")
 MAX_NOMBRE = 50  # Máximo de caracteres en nombres y apellidos
 LETRAS = "A-Za-zÁÉÍÓÚáéíóúÑñÜü"
 
-
 # ----- Filtros de teclado: deciden si el texto escrito se acepta -----
 def permite_dni(texto):
     """Solo números y como máximo 8 dígitos."""

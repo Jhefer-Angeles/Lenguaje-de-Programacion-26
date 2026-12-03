@@ -4,7 +4,6 @@ Existe una sola instancia que guarda las colecciones del sistema y las
 persiste en un archivo JSON local (el establecimiento no tiene internet
 estable). Así todas las pantallas trabajan sobre los mismos datos.
 """
-
 import json
 import os
 

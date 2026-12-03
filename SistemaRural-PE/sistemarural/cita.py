@@ -92,3 +92,4 @@ class Cita:
         cita.__especialidad = datos["especialidad"]
         cita.__estado = datos["estado"]
         return cita
+

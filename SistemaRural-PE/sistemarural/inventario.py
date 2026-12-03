@@ -9,7 +9,6 @@ import re
 from .excepciones import ErrorInventario, ErrorValidacion
 from .formato import LETRAS, MAX_NOMBRE
 
-
 class Medicamento:
     def __init__(self, codigo, nombre, stock, stock_minimo):
         codigo = str(codigo).strip().upper()

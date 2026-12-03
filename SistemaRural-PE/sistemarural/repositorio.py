@@ -13,7 +13,6 @@ from .fabrica import FabricaPersonal
 from .inventario import Inventario
 from .paciente import Paciente
 
-
 class Repositorio:
     _instancia = None
     # El archivo se guarda en la carpeta del proyecto (excluido de Git)

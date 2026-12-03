@@ -14,7 +14,6 @@ from .excepciones import ErrorValidacion
 from .fabrica import FabricaPersonal
 from .paciente import Paciente
 
-
 class ServicioSalud:
     def __init__(self, repositorio):
         self.__repositorio = repositorio

@@ -8,7 +8,6 @@ basta con registrarlo, sin modificar el código existente (principio O).
 from .excepciones import ErrorValidacion
 from .personal import Enfermero, Medico, Obstetra
 
-
 class FabricaPersonal:
     _cargos = {  # Diccionario: nombre del cargo -> clase concreta
         Medico.CARGO: Medico,
